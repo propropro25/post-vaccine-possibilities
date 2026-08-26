@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <title>Post-Vaccine Possibilities</title>
+
+  <style>
+    :root {
+      --black: #000;
+      --white: #fff;
+      --gray: #737373;
+      --light: #f5f5f5;
+      --line: #ededed;
+      --header: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: var(--white);
+      color: var(--black);
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Display",
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: var(--header);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 720;
+      letter-spacing: -0.035em;
+    }
+
+    .count {
+      color: var(--gray);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    main {
+      min-height: calc(100dvh - var(--header));
+      padding: 14px 14px 112px;
+    }
+
+    .gallery {
+      width: 100%;
+      min-height: calc(100dvh - var(--header) - 126px);
+      display: grid;
+      gap: 10px;
+    }
+
+    .gallery[data-count="1"] {
+      grid-template-columns: 1fr;
+    }
+
+    .gallery[data-count="3"],
+    .gallery[data-count="6"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gallery[data-count="10"] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .asset {
+      position: relative;
+      min-height: 220px;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 12px;
+      background: var(--light);
+      cursor: zoom-in;
+    }
+
+    .gallery[data-count="1"] .asset {
+      min-height: calc(100dvh - var(--header) - 126px);
+    }
+
+    .asset img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      transition: transform 220ms ease;
+    }
+
+    .asset:hover img {
+      transform: scale(1.015);
+    }
+
+    .asset:focus-visible {
+      outline: 3px solid var(--black);
+      outline-offset: 2px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .error {
+      min-height: 60vh;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      color: var(--gray);
+      text-align: center;
+    }
+
+    .loading {
+      position: fixed;
+      top: var(--header);
+      left: 0;
+      z-index: 40;
+      width: 100%;
+      height: 2px;
+      overflow: hidden;
+    }
+
+    .loading::after {
+      content: "";
+      position: absolute;
+      left: -35%;
+      width: 35%;
+      height: 100%;
+      background: var(--black);
+      animation: loading 0.9s ease-in-out infinite;
+    }
+
+    @keyframes loading {
+      from {
+        left: -35%;
+      }
+
+      to {
+        left: 100%;
+      }
+    }
+
+    .controls {
+      position: fixed;
+      right: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 30;
+      height: 64px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(8, 8, 8, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.22);
+      transform: translateX(50%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .amounts {
+      display: flex;
+      gap: 2px;
+    }
+
+    .amount {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.58);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .amount:hover,
+    .amount[aria-pressed="true"] {
+      color: var(--white);
+    }
+
+    .amount[aria-pressed="true"] {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .stumble {
+      height: 48px;
+      min-width: 126px;
+      padding: 0 23px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--black);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .stumble:hover {
+      transform: translateY(-1px);
+    }
+
+    .stumble:disabled {
+      cursor: wait;
+      opacity: 0.65;
+      transform: none;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      grid-template-rows: 64px minmax(0, 1fr);
+      background: rgba(0, 0, 0, 0.97);
+      color: var(--white);
+    }
+
+    .lightbox-bar {
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .position {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 13px;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .open,
+    .close {
+      height: 40px;
+      border: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .open {
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .close {
+      width: 40px;
+      padding: 0;
+      cursor: pointer;
+      font-size: 23px;
+    }
+
+    .lightbox-content {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .expanded-image,
+    .expanded-pdf {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .expanded-image {
+      display: block;
+      padding: 18px 76px 30px;
+      object-fit: contain;
+    }
+
+    .expanded-pdf {
+      background: #202020;
+    }
+
+    .navigation {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--white);
+      cursor: pointer;
+      font-size: 28px;
+      transform: translateY(-50%);
+    }
+
+    .previous {
+      left: 16px;
+    }
+
+    .next {
+      right: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .gallery[data-count="10"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --header: 56px;
+      }
+
+      header {
+        padding: 0 16px;
+      }
+
+      h1 {
+        font-size: 16px;
+      }
+
+      main {
+        padding: 8px 8px 92px;
+      }
+
+      .gallery {
+        gap: 6px;
+      }
+
+      .gallery[data-count="3"],
+      .gallery[data-count="6"],
+      .gallery[data-count="10"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .gallery[data-count="3"] .asset:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .asset {
+        min-height: 180px;
+        border-radius: 8px;
+      }
+
+      .controls {
+        right: 8px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        left: 8px;
+        height: 60px;
+        justify-content: space-between;
+        border-radius: 18px;
+        transform: none;
+      }
+
+      .amount {
+        width: 36px;
+      }
+
+      .stumble {
+        height: 44px;
+        min-width: 108px;
+        padding: 0 18px;
+      }
+
+      .expanded-image {
+        padding: 10px 8px 24px;
+      }
+
+      .navigation {
+        top: auto;
+        bottom: 18px;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .amount {
+        width: 32px;
+      }
+
+      .stumble {
+        min-width: 96px;
+        padding: 0 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Post-Vaccine Possibilities</h1>
+    <div id="libraryCount" class="count">Visual Library</div>
+  </header>
+
+  <div id="loading" class="loading"></div>
+
+  <main>
+    <section
+      id="gallery"
+      class="gallery"
+      data-count="3"
+      aria-live="polite"
+    ></section>
+
+    <div id="error" class="error" hidden></div>
+  </main>
+
+  <nav class="controls" aria-label="Stumble controls">
+    <div class="amounts" aria-label="Items per stumble">
+      <button class="amount" data-amount="1" aria-pressed="false">1</button>
+      <button class="amount" data-amount="3" aria-pressed="true">3</button>
+      <button class="amount" data-amount="6" aria-pressed="false">6</button>
+      <button class="amount" data-amount="10" aria-pressed="false">10</button>
+    </div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button id="stumble" class="stumble" type="button">
+      Stumble
+    </button>
+  </nav>
+
+  <section
+    id="lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Expanded asset"
+    hidden
+  >
+    <div class="lightbox-bar">
+      <div id="position" class="position"></div>
+
+      <div class="lightbox-actions">
+        <a
+          id="open"
+          class="open"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open ↗
+        </a>
+
+        <button
+          id="close"
+          class="close"
+          type="button"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div id="lightboxContent" class="lightbox-content">
+      <img
+        id="expandedImage"
+        class="expanded-image"
+        alt=""
+        hidden
+      >
+
+      <iframe
+        id="expandedPdf"
+        class="expanded-pdf"
+        title="Expanded PDF"
+        hidden
+      ></iframe>
+
+      <button
+        id="previous"
+        class="navigation previous"
+        type="button"
+        aria-label="Previous item"
+      >
+        ‹
+      </button>
+
+      <button
+        id="next"
+        class="navigation next"
+        type="button"
+        aria-label="Next item"
+      >
+        ›
+      </button>
+    </div>
+  </section>
+
+  <script>
+    const API_URL =
+      "https://script.google.com/macros/s/AKfycbyowkXLShe56Q9iBP4g1Fbm-zQU9bg3fFLTjB0IwyTu9NcCSZ1U-K1PlGTfecyDnlzd/exec";
+
+    const gallery = document.getElementById("gallery");
+    const error = document.getElementById("error");
+    const loading = document.getElementById("loading");
+    const libraryCount = document.getElementById("libraryCount");
+    const stumbleButton = document.getElementById("stumble");
+    const amountButtons = document.querySelectorAll(".amount");
+
+    const lightbox = document.getElementById("lightbox");
+    const position = document.getElementById("position");
+    const openLink = document.getElementById("open");
+    const closeButton = document.getElementById("close");
+    const previousButton = document.getElementById("previous");
+    const nextButton = document.getElementById("next");
+    const expandedImage = document.getElementById("expandedImage");
+    const expandedPdf = document.getElementById("expandedPdf");
+    const lightboxContent =
+      document.getElementById("lightboxContent");
+
+    const allowedAmounts = [1, 3, 6, 10];
+
+    let selectedAmount = Number(
+      localStorage.getItem(
+        "postVaccinePossibilitiesStumbleAmount"
+      )
+    );
+
+    if (!allowedAmounts.includes(selectedAmount)) {
+      selectedAmount = 3;
+    }
+
+    let currentItems = [];
+    let currentIndex = 0;
+    let requestNumber = 0;
+    let touchStartX = 0;
+
+    function updateAmountControls() {
+      gallery.dataset.count = selectedAmount;
+
+      amountButtons.forEach(function (button) {
+        button.setAttribute(
+          "aria-pressed",
+          String(
+            Number(button.dataset.amount) ===
+              selectedAmount
+          )
+        );
+      });
+    }
+
+    function setLoading(isLoading) {
+      loading.hidden = !isLoading;
+      stumbleButton.disabled = isLoading;
+      stumbleButton.textContent = isLoading
+        ? "Loading"
+        : "Stumble";
+    }
+
+    function stumble() {
+      setLoading(true);
+      error.hidden = true;
+
+      const callbackName =
+        `receivePostVaccineStumble${++requestNumber}`;
+
+      const script = document.createElement("script");
+
+      window[callbackName] = function (data) {
+        delete window[callbackName];
+        script.remove();
+        renderResults(data);
+      };
+
+      const excludedIds = currentItems
+        .map(item => item.id)
+        .join(",");
+
+      const parameters = new URLSearchParams({
+        callback: callbackName,
+        count: selectedAmount.toString(),
+        exclude: excludedIds,
+        cacheBust: Date.now().toString()
+      });
+
+      script.src =
+        `${API_URL}?${parameters.toString()}`;
+
+      script.onerror = function () {
+        delete window[callbackName];
+        script.remove();
+
+        showError(
+          "The library could not be reached."
+        );
+      };
+
+      document.body.appendChild(script);
+    }
+
+    function renderResults(data) {
+      setLoading(false);
+
+      if (
+        !data.success ||
+        !Array.isArray(data.items) ||
+        !data.items.length
+      ) {
+        showError(
+          data.error || "No items were found."
+        );
+
+        return;
+      }
+
+      currentItems = data.items;
+      gallery.innerHTML = "";
+      gallery.dataset.count = currentItems.length;
+      error.hidden = true;
+
+      libraryCount.textContent =
+        `${data.count.toLocaleString()} items`;
+
+      currentItems.forEach(function (item, index) {
+        const card =
+          document.createElement("button");
+
+        const image =
+          document.createElement("img");
+
+        card.className = "asset";
+        card.type = "button";
+
+        card.setAttribute(
+          "aria-label",
+          `Expand item ${index + 1}`
+        );
+
+        image.src = item.imageUrl;
+        image.alt = item.name;
+        image.loading = "eager";
+
+        card.appendChild(image);
+
+        if (item.type === "pdf") {
+          const badge =
+            document.createElement("span");
+
+          badge.className = "badge";
+          badge.textContent = "PDF";
+          card.appendChild(badge);
+        }
+
+        card.addEventListener(
+          "click",
+          function () {
+            openLightbox(index);
+          }
+        );
+
+        gallery.appendChild(card);
+      });
+    }
+
+    function showError(text) {
+      setLoading(false);
+      gallery.innerHTML = "";
+      error.textContent = text;
+      error.hidden = false;
+    }
+
+    function openLightbox(index) {
+      currentIndex = index;
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+
+      renderLightbox();
+      closeButton.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.hidden = true;
+      document.body.style.overflow = "";
+
+      expandedImage.src = "";
+      expandedPdf.src = "";
+    }
+
+    function renderLightbox() {
+      const item = currentItems[currentIndex];
+
+      position.textContent =
+        `${currentIndex + 1} / ${currentItems.length}`;
+
+      openLink.href = item.viewUrl;
+
+      expandedImage.hidden = true;
+      expandedImage.src = "";
+
+      expandedPdf.hidden = true;
+      expandedPdf.src = "";
+
+      if (item.type === "pdf") {
+        expandedPdf.src = item.previewUrl;
+        expandedPdf.hidden = false;
+      } else {
+        expandedImage.src = item.imageUrl;
+        expandedImage.alt = item.name;
+        expandedImage.hidden = false;
+      }
+
+      const hasMultiple =
+        currentItems.length > 1;
+
+      previousButton.hidden = !hasMultiple;
+      nextButton.hidden = !hasMultiple;
+    }
+
+    function showPrevious() {
+      currentIndex =
+        (
+          currentIndex -
+          1 +
+          currentItems.length
+        ) % currentItems.length;
+
+      renderLightbox();
+    }
+
+    function showNext() {
+      currentIndex =
+        (currentIndex + 1) %
+        currentItems.length;
+
+      renderLightbox();
+    }
+
+    amountButtons.forEach(function (button) {
+      button.addEventListener(
+        "click",
+        function () {
+          selectedAmount =
+            Number(button.dataset.amount);
+
+          localStorage.setItem(
+            "postVaccinePossibilitiesStumbleAmount",
+            selectedAmount.toString()
+          );
+
+          updateAmountControls();
+          stumble();
+        }
+      );
+    });
+
+    stumbleButton.addEventListener(
+      "click",
+      stumble
+    );
+
+    closeButton.addEventListener(
+      "click",
+      closeLightbox
+    );
+
+    previousButton.addEventListener(
+      "click",
+      showPrevious
+    );
+
+    nextButton.addEventListener(
+      "click",
+      showNext
+    );
+
+    lightboxContent.addEventListener(
+      "touchstart",
+      function (event) {
+        touchStartX =
+          event.changedTouches[0].screenX;
+      },
+      { passive: true }
+    );
+
+    lightboxContent.addEventListener(
+      "touchend",
+      function (event) {
+        const difference =
+          event.changedTouches[0].screenX -
+          touchStartX;
+
+        if (Math.abs(difference) < 50) {
+          return;
+        }
+
+        if (difference > 0) {
+          showPrevious();
+        } else {
+          showNext();
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (!lightbox.hidden) {
+          if (event.key === "Escape") {
+            closeLightbox();
+          }
+
+          if (event.key === "ArrowLeft") {
+            showPrevious();
+          }
+
+          if (event.key === "ArrowRight") {
+            showNext();
+          }
+
+          return;
+        }
+
+        if (
+          event.code === "Space" &&
+          event.target.tagName !== "BUTTON"
+        ) {
+          event.preventDefault();
+          stumble();
+        }
+      }
+    );
+
+    updateAmountControls();
+    stumble();
+  </script>
+</body>
+</html>
